@@ -1424,7 +1424,45 @@ function updateForm() {
   document.getElementById('nextLabel').textContent = step === total ? 'Submit Application' : 'Continue →';
 }
 
+function validateStep(s) {
+  const step = document.getElementById('fs'+s);
+  let valid = true;
+
+  // Step 5: just check the confirmation checkbox
+  if (s === 5) {
+    const cb = step.querySelector('input[type="checkbox"]');
+    if (!cb.checked) {
+      cb.closest('.fgroup').style.outline = '1px solid #e24b4a';
+      cb.closest('.fgroup').style.borderRadius = '8px';
+      valid = false;
+    } else {
+      cb.closest('.fgroup').style.outline = '';
+    }
+    return valid;
+  }
+
+  // Required field IDs per step (everything else is optional)
+  const optionalTexts = ['Preferred name', 'LinkedIn profile', 'Social media handle', 'School, level'];
+  const inputs = step.querySelectorAll('input:not([type="checkbox"]), select, textarea');
+  inputs.forEach(input => {
+    input.style.borderColor = '';
+    const labelEl = input.closest('.fgroup')?.querySelector('label');
+    const labelText = labelEl ? labelEl.textContent : '';
+    const isOptional = optionalTexts.some(t => labelText.startsWith(t));
+    if (!isOptional && !input.value.trim()) {
+      input.style.borderColor = '#e24b4a';
+      valid = false;
+    }
+  });
+  return valid;
+}
+
 function nextStep() {
+  if (!validateStep(step)) {
+    const firstInvalid = document.querySelector('#fs'+step+' input[style*="e24b4a"], #fs'+step+' select[style*="e24b4a"], #fs'+step+' textarea[style*="e24b4a"]');
+    if (firstInvalid) firstInvalid.focus();
+    return;
+  }
   if (step < total) { step++; updateForm(); document.getElementById('formBox').scrollTop = 0; }
   else { submitForm(); }
 }
@@ -1432,7 +1470,7 @@ function prevStep() {
   if (step > 1) { step--; updateForm(); }
 }
 async function submitForm() {
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxPXLx4SCHa7v4XEtUtDbF90gzqzRDPWWS2s937peDehNJb-giw6XjPODHWMCjvFDtt/exec';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3NO0aKkLXrW8NU4PgexFeAYnFyrbicXcOkCz438Kr5FLC3-TVr4ryP-FPyzvp93zy/exec';
   const payload = {
     fullName:      document.querySelectorAll('#fs1 input')[0].value,
     preferredName: document.querySelectorAll('#fs1 input')[1].value,
