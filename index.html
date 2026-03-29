@@ -1431,7 +1431,33 @@ function nextStep() {
 function prevStep() {
   if (step > 1) { step--; updateForm(); }
 }
-function submitForm() {
+async function submitForm() {
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxPXLx4SCHa7v4XEtUtDbF90gzqzRDPWWS2s937peDehNJb-giw6XjPODHWMCjvFDtt/exec';
+  const payload = {
+    fullName:      document.querySelectorAll('#fs1 input')[0].value,
+    preferredName: document.querySelectorAll('#fs1 input')[1].value,
+    linkedin:      document.querySelectorAll('#fs1 input')[2].value,
+    socialHandle:  document.querySelectorAll('#fs1 input')[3].value,
+    isStudent:     document.querySelector('#fs1 select').value,
+    schoolDept:    document.querySelectorAll('#fs1 input')[4].value,
+    spareTime:     document.querySelectorAll('#fs1 input')[5].value,
+    experience:    document.querySelectorAll('#fs2 select')[0].value,
+    startDate:     document.querySelectorAll('#fs2 select')[1].value,
+    portfolio:     document.querySelector('#fs2 input[type="url"]').value,
+    frustrations:  document.querySelectorAll('#fs3 textarea')[0].value,
+    excitedAbout:  document.querySelectorAll('#fs3 textarea')[1].value,
+    fears:         document.querySelectorAll('#fs3 textarea')[2].value,
+    careerPath:    document.querySelectorAll('#fs4 textarea')[0].value,
+    trickQuestion: document.querySelectorAll('#fs4 textarea')[1].value
+  };
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch(err) {}
   document.getElementById('formContent').style.display = 'none';
   document.getElementById('tyPage').classList.add('show');
   document.getElementById('formBox').scrollTop = 0;
