@@ -1301,21 +1301,21 @@ footer a:hover { color: var(--text2); }
       <div class="form-step active" id="fs1">
         <div class="step-label">Step 1 of 5 — Personal info</div>
         <div class="frow">
-          <div class="fgroup"><label>Full name *</label><input type="text" placeholder="Your legal name"/></div>
-          <div class="fgroup"><label>Preferred name</label><input type="text" placeholder="What to call you"/></div>
+          <div class="fgroup"><label>Full name *</label><input type="text" id="fullName" placeholder="Your legal name"/></div>
+          <div class="fgroup"><label>Preferred name</label><input type="text" id="preferredName" placeholder="What to call you"/></div>
         </div>
         <div class="frow">
-          <div class="fgroup"><label>LinkedIn profile</label><input type="url" placeholder="linkedin.com/in/..."/></div>
-          <div class="fgroup"><label>Social media handle</label><input type="text" placeholder="@yourhandle"/></div>
+          <div class="fgroup"><label>LinkedIn profile</label><input type="url" id="linkedin" placeholder="linkedin.com/in/..."/></div>
+          <div class="fgroup"><label>Social media handle</label><input type="text" id="socialHandle" placeholder="@yourhandle"/></div>
         </div>
         <div class="frow">
           <div class="fgroup">
-            <label>Are you a student?</label>
-            <select><option value="">Select...</option><option>Yes</option><option>No</option></select>
+            <label>Are you a student? *</label>
+            <select id="isStudent"><option value="">Select...</option><option>Yes</option><option>No</option></select>
           </div>
-          <div class="fgroup"><label>School, level & department (if student)</label><input type="text" placeholder="e.g. UNILAG · 300L · Design"/></div>
+          <div class="fgroup"><label>School, level & department (if student)</label><input type="text" id="schoolDept" placeholder="e.g. UNILAG · 300L · Design"/></div>
         </div>
-        <div class="fgroup"><label>What do you love doing in your spare time?</label><input type="text" placeholder="Outside of design..."/></div>
+        <div class="fgroup"><label>What do you love doing in your spare time?</label><input type="text" id="spareTime" placeholder="Outside of design..."/></div>
       </div>
 
       <!-- STEP 2 -->
@@ -1324,32 +1324,32 @@ footer a:hover { color: var(--text2); }
         <div class="frow">
           <div class="fgroup">
             <label>Years of experience *</label>
-            <select><option value="">Select...</option><option>Less than 1 year</option><option>1–2 years</option><option>2–4 years</option><option>4+ years</option></select>
+            <select id="experience"><option value="">Select...</option><option>Less than 1 year</option><option>1–2 years</option><option>2–4 years</option><option>4+ years</option></select>
           </div>
           <div class="fgroup">
-            <label>When can you start?</label>
-            <select><option value="">Select...</option><option>Immediately</option><option>Within 1 week</option><option>Within 2 weeks</option><option>1 month+</option></select>
+            <label>When can you start? *</label>
+            <select id="startDate"><option value="">Select...</option><option>Immediately</option><option>Within 1 week</option><option>Within 2 weeks</option><option>1 month+</option></select>
           </div>
         </div>
-        <div class="fgroup"><label>Portfolio link *</label><input type="url" placeholder="Behance, Dribbble, Google Drive PDF, personal site..."/></div>
+        <div class="fgroup"><label>Portfolio link *</label><input type="url" id="portfolio" placeholder="Behance, Dribbble, Google Drive PDF, personal site..."/></div>
       </div>
 
       <!-- STEP 3 -->
       <div class="form-step" id="fs3">
         <div class="step-label">Step 3 of 5 — Creative thinking</div>
-        <div class="fgroup"><label>3 real-life frustrating moments as a creative designer *</label><textarea placeholder="Be honest — client situations, creative blocks, technical issues, team friction. Anything real."></textarea></div>
-        <div class="fgroup"><label>What are you looking forward to in this role?</label><textarea placeholder="What excites you about this opportunity?" style="min-height:80px;"></textarea></div>
-        <div class="fgroup"><label>What are your fears about this role?</label><textarea placeholder="Be honest — there's no wrong answer." style="min-height:80px;"></textarea></div>
+        <div class="fgroup"><label>3 real-life frustrating moments as a creative designer *</label><textarea id="frustrations" placeholder="Be honest — client situations, creative blocks, technical issues, team friction. Anything real."></textarea></div>
+        <div class="fgroup"><label>What are you looking forward to in this role?</label><textarea id="excitedAbout" placeholder="What excites you about this opportunity?" style="min-height:80px;"></textarea></div>
+        <div class="fgroup"><label>What are your fears about this role?</label><textarea id="fears" placeholder="Be honest — there's no wrong answer." style="min-height:80px;"></textarea></div>
       </div>
 
       <!-- STEP 4 -->
       <div class="form-step" id="fs4">
         <div class="step-label">Step 4 of 5 — Career & thinking</div>
-        <div class="fgroup"><label>What are you looking for in your ideal career path? *</label><textarea placeholder="Where do you want to go? What kind of work do you want to be doing?"></textarea></div>
+        <div class="fgroup"><label>What are you looking for in your ideal career path? *</label><textarea id="careerPath" placeholder="Where do you want to go? What kind of work do you want to be doing?"></textarea></div>
         <div class="fgroup">
           <label>A trick question — no right or wrong answer *</label>
           <p style="font-size:12px; color:var(--text3); margin-bottom:10px; font-weight:300;">If you were given a brief to design something with no constraints, no client, and no deadline — what would you make, and why?</p>
-          <textarea placeholder="Take your time with this one."></textarea>
+          <textarea id="trickQuestion" placeholder="Take your time with this one."></textarea>
         </div>
       </div>
 
@@ -1426,12 +1426,11 @@ function updateForm() {
 }
 
 function validateStep(s) {
-  const step = document.getElementById('fs'+s);
+  const stepEl = document.getElementById('fs'+s);
   let valid = true;
 
-  // Step 5: just check the confirmation checkbox
   if (s === 5) {
-    const cb = step.querySelector('input[type="checkbox"]');
+    const cb = stepEl.querySelector('input[type="checkbox"]');
     if (!cb.checked) {
       cb.closest('.fgroup').style.outline = '1px solid #e24b4a';
       cb.closest('.fgroup').style.borderRadius = '8px';
@@ -1442,15 +1441,11 @@ function validateStep(s) {
     return valid;
   }
 
-  // Required field IDs per step (everything else is optional)
-  const optionalTexts = ['Preferred name', 'LinkedIn profile', 'Social media handle', 'School, level'];
-  const inputs = step.querySelectorAll('input:not([type="checkbox"]), select, textarea');
+  const optionalFieldIds = ['preferredName', 'linkedin', 'socialHandle', 'schoolDept', 'spareTime', 'excitedAbout', 'fears'];
+  const inputs = stepEl.querySelectorAll('input:not([type="checkbox"]), select, textarea');
   inputs.forEach(input => {
     input.style.borderColor = '';
-    const labelEl = input.closest('.fgroup')?.querySelector('label');
-    const labelText = labelEl ? labelEl.textContent : '';
-    const isOptional = optionalTexts.some(t => labelText.startsWith(t));
-    if (!isOptional && !input.value.trim()) {
+    if (!optionalFieldIds.includes(input.id) && !input.value.trim()) {
       input.style.borderColor = '#e24b4a';
       valid = false;
     }
