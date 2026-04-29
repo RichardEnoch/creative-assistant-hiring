@@ -1368,6 +1368,7 @@ footer a:hover { color: var(--text2); }
         </div>
       </div>
 
+      <p id="formError" style="display:none; color:#e24b4a; font-size:13px; font-weight:300; margin-bottom:12px; text-align:center; line-height:1.6;"></p>
       <div class="form-nav">
         <button class="btn-back" id="backBtn" onclick="prevStep()" disabled>← Back</button>
         <span class="step-count" id="stepCount">1 / 5</span>
@@ -1457,20 +1458,29 @@ function validateStep(s) {
   return valid;
 }
 
-function nextStep() {
+async function nextStep() {
   if (!validateStep(step)) {
     const firstInvalid = document.querySelector('#fs'+step+' input[style*="e24b4a"], #fs'+step+' select[style*="e24b4a"], #fs'+step+' textarea[style*="e24b4a"]');
     if (firstInvalid) firstInvalid.focus();
     return;
   }
   if (step < total) { step++; updateForm(); document.getElementById('formBox').scrollTop = 0; }
-  else { submitForm(); }
+  else { await submitForm(); }
 }
 function prevStep() {
   if (step > 1) { step--; updateForm(); }
 }
 async function submitForm() {
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3NO0aKkLXrW8NU4PgexFeAYnFyrbicXcOkCz438Kr5FLC3-TVr4ryP-FPyzvp93zy/exec';
+  const nextBtn   = document.getElementById('nextBtn');
+  const nextLabel = document.getElementById('nextLabel');
+  const errEl     = document.getElementById('formError');
+
+  nextBtn.style.pointerEvents = 'none';
+  nextBtn.style.opacity = '0.6';
+  nextLabel.textContent = 'Submitting…';
+  errEl.style.display = 'none';
+
   const payload = {
     fullName:      document.querySelectorAll('#fs1 input')[0].value,
     preferredName: document.querySelectorAll('#fs1 input')[1].value,
@@ -1488,17 +1498,28 @@ async function submitForm() {
     careerPath:    document.querySelectorAll('#fs4 textarea')[0].value,
     trickQuestion: document.querySelectorAll('#fs4 textarea')[1].value
   };
+
   try {
-    await fetch(SCRIPT_URL, {
+    const res  = await fetch(SCRIPT_URL, {
       method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-  } catch(err) {}
-  document.getElementById('formContent').style.display = 'none';
-  document.getElementById('tyPage').classList.add('show');
-  document.getElementById('formBox').scrollTop = 0;
+    const data = await res.json();
+    if (data.result === 'success') {
+      document.getElementById('formContent').style.display = 'none';
+      document.getElementById('tyPage').classList.add('show');
+      document.getElementById('formBox').scrollTop = 0;
+    } else {
+      throw new Error(data.error || 'Unknown error');
+    }
+  } catch(err) {
+    errEl.textContent = 'Something went wrong — please try again. If it keeps failing, reach out at enochrichard6@gmail.com';
+    errEl.style.display = 'block';
+    nextBtn.style.pointerEvents = '';
+    nextBtn.style.opacity = '';
+    nextLabel.textContent = 'Submit Application';
+  }
 }
 
 document.getElementById('formOverlay').addEventListener('click', function(e) {
